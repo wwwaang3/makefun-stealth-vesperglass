@@ -51,15 +51,15 @@ export function fitLevelCamera(camera, bounds) {
     if (py > spanMaxY) spanMaxY = py;
   }
 
-  const availW = camera.width - 110;
-  const availH = camera.height - 144;
+  const availW = camera.width - 36;
+  const availH = camera.height - 112;
   const zoomX = availW / Math.max(1, spanMaxX - spanMinX);
   const zoomY = availH / Math.max(1, spanMaxY - spanMinY);
-  const zoom = Math.min(1.16, Math.max(0.68, Math.min(zoomX, zoomY)));
+  const zoom = Math.min(1.24, Math.max(0.76, Math.min(zoomX, zoomY)));
 
   camera.zoom = zoom;
   camera.originX = camera.width * 0.5 - ((spanMinX + spanMaxX) * 0.5) * zoom;
-  camera.originY = 58 + (availH - (spanMaxY - spanMinY) * zoom) * 0.5 - spanMinY * zoom;
+  camera.originY = 56 + (availH - (spanMaxY - spanMinY) * zoom) * 0.5 - spanMinY * zoom;
   camera.centerWx = (minX + maxX) * 0.5;
   camera.centerWy = (minY + maxY) * 0.5;
 }

@@ -98,32 +98,32 @@ function drawSteamCloud(ctx, camera, cloud, time) {
   const z = camera.zoom;
   const fade = Math.min(1, cloud.timer / 1.4);
   ctx.save();
-  ctx.globalAlpha = fade * 0.92;
+  ctx.globalAlpha = fade * 0.96;
 
   // Floor vapor boundary ring showing exact cone-blocking footprint
   drawIsoCirclePath(ctx, camera, cloud.x, cloud.y, cloud.radius * 0.92, 0.03);
-  ctx.fillStyle = 'rgba(218, 232, 248, 0.20)';
+  ctx.fillStyle = 'rgba(222, 238, 255, 0.28)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(235, 245, 255, 0.55)';
-  ctx.lineWidth = 1.6 * z;
+  ctx.strokeStyle = 'rgba(240, 250, 255, 0.72)';
+  ctx.lineWidth = 1.8 * z;
   ctx.setLineDash([5 * z, 4 * z]);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Billowing layered 3D steam puffs
-  const puffs = 7;
+  // Dense billowing layered 3D cream-white & pale-gold steam puffs
+  const puffs = 9;
   for (let i = 0; i < puffs; i += 1) {
     const angle = (i / puffs) * Math.PI * 2 + time * 0.45;
-    const dist = i === 0 ? 0 : cloud.radius * 0.46;
+    const dist = i === 0 ? 0 : cloud.radius * (i % 2 === 0 ? 0.48 : 0.30);
     const px = cloud.x + Math.cos(angle) * dist;
     const py = cloud.y + Math.sin(angle) * dist;
-    const pz = 0.28 + (i % 3) * 0.22 + Math.sin(time * 2.4 + i) * 0.06;
+    const pz = 0.24 + (i % 3) * 0.24 + Math.sin(time * 2.4 + i) * 0.06;
     const pos = projectIso(camera, px, py, pz);
-    const rad = (i === 0 ? 28 : 20) * z;
+    const rad = (i === 0 ? 31 : 22) * z;
     const grad = ctx.createRadialGradient(pos.x - 4 * z, pos.y - 4 * z, 2 * z, pos.x, pos.y, rad);
-    grad.addColorStop(0, 'rgba(255, 251, 242, 0.88)');
-    grad.addColorStop(0.55, 'rgba(208, 224, 242, 0.62)');
-    grad.addColorStop(1, 'rgba(170, 198, 226, 0)');
+    grad.addColorStop(0, 'rgba(255, 252, 240, 0.94)');
+    grad.addColorStop(0.55, 'rgba(218, 234, 248, 0.68)');
+    grad.addColorStop(1, 'rgba(180, 210, 238, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(pos.x, pos.y, rad, 0, Math.PI * 2);
@@ -322,14 +322,14 @@ export function createRenderer(canvas) {
     for (const s of state.sconces) {
       if (!s.lit) continue;
       const center = projectIso(camera, s.x, s.y, 0.01);
-      const rx = s.radius * camera.halfWidth * 1.35 * camera.zoom;
-      const ry = s.radius * camera.halfHeight * 1.35 * camera.zoom;
+      const rx = s.radius * camera.halfWidth * 1.40 * camera.zoom;
+      const ry = s.radius * camera.halfHeight * 1.40 * camera.zoom;
       ctx.save();
       ctx.translate(center.x, center.y);
       ctx.scale(1, ry / Math.max(1, rx));
       const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
-      g.addColorStop(0, 'rgba(255, 214, 108, 0.40)');
-      g.addColorStop(0.55, 'rgba(248, 176, 56, 0.17)');
+      g.addColorStop(0, 'rgba(255, 222, 118, 0.50)');
+      g.addColorStop(0.52, 'rgba(252, 186, 64, 0.22)');
       g.addColorStop(1, 'rgba(248, 176, 56, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -584,10 +584,12 @@ export function createRenderer(canvas) {
     const badges = [];
 
     if (screen === SCREEN_VICTORY) {
-      const skiffPt = projectIso(camera, state.level.skiffExit.skiffX, state.level.skiffExit.skiffY, 1.15);
+      const skiffPt = projectIso(camera, state.level.skiffExit.skiffX, state.level.skiffExit.skiffY, 0.65);
       badges.push({
+        ax: skiffPt.x,
+        ay: skiffPt.y - 26 * z,
         x: skiffPt.x,
-        y: skiffPt.y - 12 * z,
+        y: skiffPt.y - 26 * z,
         text: 'CANAL EXIT · EXTRACTED',
         bg: 'rgba(10, 52, 40, 0.94)',
         border: PALETTE.skiffLantern,
@@ -595,61 +597,72 @@ export function createRenderer(canvas) {
         priority: 4,
       });
     } else {
-      // Thief cover badge
+      // Thief cover badge anchored cleanly BELOW player footprint so it never clashes with overhead alerts
       if (state.player.inCover) {
-        const pt = projectIso(camera, state.player.x, state.player.y, 1.15);
+        const pt = projectIso(camera, state.player.x, state.player.y, 0);
         badges.push({
+          ax: pt.x,
+          ay: pt.y + 24 * z,
           x: pt.x,
-          y: pt.y - 6 * z,
+          y: pt.y + 24 * z,
           text: 'HIDDEN · COVER',
-          bg: 'rgba(10, 38, 46, 0.88)',
+          bg: 'rgba(10, 38, 46, 0.92)',
           border: PALETTE.thiefRim,
           color: '#a8fff7',
-          priority: 4,
+          priority: 5,
         });
       }
 
-      // Guard alertness & AI badges
+      // Guard alertness & AI badges anchored cleanly ABOVE each distinct watchman
       for (const g of state.guards) {
-        const pt = projectIso(camera, g.x, g.y, 1.38);
+        const pt = projectIso(camera, g.x, g.y, 0.95);
+        const baseY = pt.y - 26 * z;
         if (g.suspicion >= 72 || g.aiState === 'ALERTED') {
           const pct = Math.min(99, Math.round(g.suspicion));
           badges.push({
+            ax: pt.x,
+            ay: baseY,
             x: pt.x,
-            y: pt.y - 8 * z,
+            y: baseY,
             text: `${pct}% ALERTED ↓`,
-            bg: 'rgba(66, 12, 18, 0.92)',
+            bg: 'rgba(66, 12, 18, 0.94)',
             border: PALETTE.crimson,
             color: '#ffd5d8',
-            priority: 5,
+            priority: 6,
           });
         } else if (g.suspicion >= 30) {
           const pct = Math.round(g.suspicion);
           badges.push({
+            ax: pt.x,
+            ay: baseY,
             x: pt.x,
-            y: pt.y - 8 * z,
+            y: baseY,
             text: `${pct}% WARY ?`,
-            bg: 'rgba(54, 28, 8, 0.90)',
+            bg: 'rgba(54, 28, 8, 0.92)',
             border: PALETTE.gold,
             color: '#ffe8a8',
-            priority: 4,
+            priority: 5,
           });
         } else if (g.aiState === 'RELIGHT') {
           badges.push({
+            ax: pt.x,
+            ay: baseY,
             x: pt.x,
-            y: pt.y - 8 * z,
+            y: baseY,
             text: 'RELIGHT',
-            bg: 'rgba(42, 28, 12, 0.88)',
+            bg: 'rgba(42, 28, 12, 0.92)',
             border: '#fbbf24',
             color: '#fde68a',
-            priority: 3,
+            priority: 4,
           });
         } else if (g.aiState === 'LURED') {
           badges.push({
+            ax: pt.x,
+            ay: baseY,
             x: pt.x,
-            y: pt.y - 8 * z,
+            y: baseY,
             text: 'LURED ?',
-            bg: 'rgba(18, 36, 54, 0.88)',
+            bg: 'rgba(18, 36, 54, 0.92)',
             border: '#54f0e8',
             color: '#bdf9ff',
             priority: 3,
@@ -658,69 +671,111 @@ export function createRenderer(canvas) {
       }
 
       if (state.lastSeen) {
-        const pt = projectIso(camera, state.lastSeen.x, state.lastSeen.y, 1.1);
+        const pt = projectIso(camera, state.lastSeen.x, state.lastSeen.y, 0.85);
         badges.push({
+          ax: pt.x,
+          ay: pt.y - 24 * z,
           x: pt.x,
-          y: pt.y - 4 * z,
+          y: pt.y - 24 * z,
           text: 'LAST SEEN',
-          bg: 'rgba(11, 34, 42, 0.86)',
+          bg: 'rgba(11, 34, 42, 0.90)',
           border: PALETTE.ghostTeal,
           color: '#a8fff7',
-          priority: 3,
+          priority: 4,
         });
       }
 
       if (state.bellMaskTimer > 0 && state.bells.length > 0) {
         const b = state.bells[0];
-        const pt = projectIso(camera, b.x, b.y, 1.35);
+        const pt = projectIso(camera, b.x, b.y, 0.95);
         badges.push({
+          ax: pt.x,
+          ay: pt.y - 24 * z,
           x: pt.x,
-          y: pt.y - 6 * z,
+          y: pt.y - 24 * z,
           text: 'BELL MASK',
-          bg: 'rgba(44, 34, 12, 0.88)',
+          bg: 'rgba(44, 34, 12, 0.92)',
           border: PALETTE.gold,
           color: '#ffefba',
-          priority: 2,
+          priority: 3,
         });
       }
 
       // Emerald Canal Skiff Exit beacon
       const allRelics = state.relics.every((r) => r.collected);
-      const skiffPt = projectIso(camera, state.level.skiffExit.skiffX, state.level.skiffExit.skiffY, 1.15);
+      const skiffPt = projectIso(camera, state.level.skiffExit.skiffX, state.level.skiffExit.skiffY, 0.65);
       badges.push({
+        ax: skiffPt.x,
+        ay: skiffPt.y - 28 * z,
         x: skiffPt.x,
-        y: skiffPt.y - 12 * z,
+        y: skiffPt.y - 28 * z,
         text: allRelics ? 'CANAL EXIT · OPEN' : 'CANAL EXIT',
-        bg: allRelics ? 'rgba(10, 52, 40, 0.94)' : 'rgba(10, 32, 34, 0.86)',
+        bg: allRelics ? 'rgba(10, 52, 40, 0.95)' : 'rgba(10, 32, 34, 0.90)',
         border: PALETTE.skiffLantern,
         color: '#b8ffea',
         priority: 4,
       });
     }
 
-    // Simple de-overlap pass in screen space
-    badges.sort((a, b) => b.priority - a.priority);
-    const placed = [];
+    // 2D bounding-box pill repulsion solver so zero badges ever touch or overlap
     ctx.save();
     ctx.font = `700 11px ${SANS_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    const h = 21;
+    const padX = 10;
+    const padY = 8;
     for (const badge of badges) {
-      const w = ctx.measureText(badge.text).width + 16;
-      const h = 21;
-      let bx = Math.max(w * 0.5 + 14, Math.min(VIEWPORT.width - w * 0.5 - 14, badge.x));
-      let by = Math.max(66, Math.min(VIEWPORT.height - 84, badge.y));
+      badge.w = ctx.measureText(badge.text).width + 16;
+      badge.x = Math.max(badge.w * 0.5 + 14, Math.min(VIEWPORT.width - badge.w * 0.5 - 14, badge.x));
+      badge.y = Math.max(66, Math.min(VIEWPORT.height - 74, badge.y));
+    }
 
-      for (const p of placed) {
-        if (Math.abs(bx - p.x) < (w + p.w) * 0.5 + 6 && Math.abs(by - p.y) < 23) {
-          by = p.y - 25;
+    badges.sort((a, b) => b.priority - a.priority);
+    for (let iter = 0; iter < 12; iter += 1) {
+      for (let i = 0; i < badges.length; i += 1) {
+        for (let j = i + 1; j < badges.length; j += 1) {
+          const a = badges[i];
+          const b = badges[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const ox = (a.w + b.w) * 0.5 + padX - Math.abs(dx);
+          const oy = h + padY - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            if (oy <= ox * 0.85) {
+              const dirY = dy >= 0 ? 1 : -1;
+              a.y -= dirY * oy * 0.25;
+              b.y += dirY * oy * 0.75;
+            } else {
+              const dirX = dx >= 0 ? 1 : -1;
+              a.x -= dirX * ox * 0.25;
+              b.x += dirX * ox * 0.75;
+            }
+          }
         }
       }
-      placed.push({ x: bx, y: by, w });
+      for (const b of badges) {
+        b.x = Math.max(b.w * 0.5 + 14, Math.min(VIEWPORT.width - b.w * 0.5 - 14, b.x));
+        b.y = Math.max(66, Math.min(VIEWPORT.height - 74, b.y));
+      }
+    }
+
+    for (const badge of badges) {
+      const disp = Math.hypot(badge.x - badge.ax, badge.y - badge.ay);
+      if (disp > 18) {
+        ctx.beginPath();
+        ctx.moveTo(badge.ax, badge.ay);
+        ctx.lineTo(badge.x, badge.y);
+        ctx.strokeStyle = badge.border;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       ctx.beginPath();
-      ctx.roundRect(bx - w * 0.5, by - h * 0.5, w, h, 10);
+      ctx.roundRect(badge.x - badge.w * 0.5, badge.y - h * 0.5, badge.w, h, 10);
       ctx.fillStyle = badge.bg;
       ctx.fill();
       ctx.strokeStyle = badge.border;
@@ -728,7 +783,7 @@ export function createRenderer(canvas) {
       ctx.stroke();
 
       ctx.fillStyle = badge.color;
-      ctx.fillText(badge.text, bx, by + 0.5);
+      ctx.fillText(badge.text, badge.x, badge.y + 0.5);
     }
     ctx.restore();
   }
@@ -752,17 +807,17 @@ export function createRenderer(canvas) {
     const dpr = resizeIfNeeded();
     if (state.level.id !== lastWingId) {
       fitLevelCamera(camera, {
-        minX: -0.4,
-        maxX: state.level.cols + 2.3,
-        minY: -0.4,
-        maxY: state.level.rows + 1.0,
+        minX: 0,
+        maxX: state.level.cols + 1.5,
+        minY: 0,
+        maxY: state.level.rows + 0.25,
       });
       lastWingId = state.level.id;
     }
 
     const baseOriginX = camera.originX;
     if (screen === SCREEN_TITLE) {
-      camera.originX = baseOriginX + 72;
+      camera.originX = baseOriginX + 108;
     }
 
     ctx.save();

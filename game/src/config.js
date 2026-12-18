@@ -12,9 +12,9 @@ export const FIXED_STEP = 1 / 60;
 export const SAVE_STORAGE_KEY = 'vesperglass.progress.v1';
 
 export const ISO_CAMERA = {
-  halfWidth: 32,
-  halfHeight: 17.5,
-  zScale: 34,
+  halfWidth: 36,
+  halfHeight: 19.2,
+  zScale: 37,
   baseZoom: 1.0,
 };
 

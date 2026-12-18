@@ -64,28 +64,29 @@ function stageHeistShot(sim) {
   runWaypoint(sim, 1.5, 11.4, 3.2, { crouch: false });
   runWaypoint(sim, 10.6, 11.4, 3.6, { crouch: false });
 
-  // 3. Vent steam at w4-v1 (billowing cloud at 12.2, 6.0), move Guard 3 east of steam (15.9, 5.9)
+  // 3. Vent steam at w4-v1 (billowing cloud at 12.2, 6.0), move Guard 3 to far east (16.0, 5.9)
   runWaypoint(sim, 10.8, 6.3, 2.4, { crouch: false });
   sim.step(FIXED_STEP, { ventSteam: true }, false);
   sim.step(FIXED_STEP, { throwMarble: true, aimWorldX: 16.0, aimWorldY: 5.9 }, false);
-  waitTicks(sim, 0.9, { crouch: true });
+  waitTicks(sim, 1.0, { crouch: true });
 
-  // Snuff sconce w4-s2 (10.4, 5.2) right before retreating so Guard 2 stays mid-RELIGHT!
+  // Snuff sconce w4-s2 (10.4, 5.2) -> baits Guard 2 to RELIGHT!
+  // Toss marble from (10.4, 5.3) to (15.4, 5.9) (within 5.4 marbleRange!) so Guard 3 stands ~3.2 tiles EAST
+  // of the steam cloud facing straight WEST, cleaving his vision cone into two wide bright beams around the steam!
   runWaypoint(sim, 10.4, 5.3, 0.8, { crouch: false });
   sim.step(FIXED_STEP, { interact: true }, false);
+  sim.step(FIXED_STEP, { throwMarble: true, aimWorldX: 15.4, aimWorldY: 5.9 }, false);
 
-  // 4. Cut beneath emerald glass and toss marble at (15.1, 6.0) -> Guard 3 stands ~3 tiles EAST of steam facing WEST,
-  // cleaving his vision cone into two sharp beams flanking the billowing steam cloud!
-  runWaypoint(sim, 8.6, 7.8, 1.0, { sprint: true });
-  sim.step(FIXED_STEP, { throwMarble: true, aimWorldX: 15.1, aimWorldY: 6.0 }, false);
-  runWaypoint(sim, 6.1, 8.35, 1.0, { sprint: true });
+  // 4. Cut swiftly south-west beneath emerald glass (saving 1 marble in inventory!)
+  runWaypoint(sim, 8.6, 8.2, 1.1, { sprint: true });
+  runWaypoint(sim, 6.1, 8.35, 0.9, { sprint: true });
 
-  // 5. Step north-east of sapphire glass (5.9, 6.6) to raise Guard 1 to ~68% WARY ?,
-  // then retreat around RIGHT edge to (4.5, 8.35) so thief & Guard 1 are cleanly separated by the sapphire glass!
-  runWaypoint(sim, 5.9, 6.6, 0.75, { crouch: false });
+  // 5. Step north-east of sapphire glass (5.9, 6.5) to raise Guard 1 to ~68% WARY ?,
+  // then retreat around RIGHT edge to (4.7, 8.35) so Guard 1 stays ~48-58% WARY ? clearly separated from thief!
+  runWaypoint(sim, 5.9, 6.5, 0.8, { crouch: false });
   waitTicks(sim, 1.8, { crouch: false }, (st) => st.guards[0].suspicion >= 68);
-  runWaypoint(sim, 6.0, 8.35, 0.45, { sprint: true });
-  runWaypoint(sim, 4.45, 8.35, 0.45, { crouch: true }, (st) => st.player.inCover && st.player.x <= 4.75);
+  runWaypoint(sim, 6.0, 8.35, 0.35, { sprint: true });
+  runWaypoint(sim, 4.7, 8.35, 0.35, { crouch: true }, (st) => st.player.inCover && st.guards[0].suspicion <= 58);
 
   return { screen: SCREEN_PLAY };
 }
@@ -106,7 +107,7 @@ function stageRecoveryShot(sim) {
   runWaypoint(sim, 4.7, 6.5, 1.6, { crouch: false });
   sim.step(FIXED_STEP, { interact: true }, false);
 
-  // 2. Step east to (5.6, 6.4) until Guard 1 climbs to >= 88% ALERTED (spawning LAST SEEN)
+  // 2. Step to (5.6, 6.4) until Guard 1 climbs >= 88% ALERTED (spawning LAST SEEN on carpet)
   runWaypoint(sim, 5.6, 6.4, 1.0, { crouch: false });
   waitTicks(sim, 3.0, { crouch: false }, (st) => st.guards[0].suspicion >= 88);
 
