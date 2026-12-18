@@ -1,0 +1,6 @@
+[
+  { "name": "01-vesperglass-heist.jpg", "query": "?shot=heist&seed=1" },
+  { "name": "02-title-palazzo.jpg", "query": "?shot=title&seed=1" },
+  { "name": "03-near-miss-recovery.jpg", "query": "?shot=recovery&seed=1" },
+  { "name": "04-ghost-extraction.jpg", "query": "?shot=victory&seed=1" }
+]
